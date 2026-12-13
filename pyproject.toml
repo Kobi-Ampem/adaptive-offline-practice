@@ -1,0 +1,23 @@
+[project]
+name = "offline-adaptive-practice"
+version = "0.1.0"
+description = "Knowledge tracing models compared on ASSISTments, behind an offline-first practice app"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "scikit-learn>=1.4",
+    "fastapi>=0.110",
+    "uvicorn>=0.27",
+]
+
+[project.optional-dependencies]
+# PyTorch is installed from the CPU index: pip install torch --index-url https://download.pytorch.org/whl/cpu
+dkt = ["torch>=2.2"]
+dev = ["pytest>=8", "httpx>=0.27", "pyBKT>=1.4", "matplotlib>=3.8"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

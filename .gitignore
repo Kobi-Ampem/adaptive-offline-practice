@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+*.sqlite3
+# The dataset is downloaded by scripts/get_data.py and never committed (ASSISTments terms).
+data/
+# Raw outputs of long runs; summaries go in experiments/RESULTS.md.
+experiments/out/
+node_modules/
+web/dist/
+web/test-results/
+web/playwright-report/
