@@ -1,0 +1,456 @@
+{
+ "skills": [
+  {
+   "id": "integers",
+   "name": "Adding and subtracting integers",
+   "assistments": "277"
+  },
+  {
+   "id": "fractions",
+   "name": "Adding and subtracting fractions",
+   "assistments": "280"
+  },
+  {
+   "id": "percent",
+   "name": "Percentage of a quantity",
+   "assistments": "70"
+  },
+  {
+   "id": "proportion",
+   "name": "Ratio and proportion",
+   "assistments": "79"
+  },
+  {
+   "id": "equations",
+   "name": "Solving linear equations",
+   "assistments": "311"
+  },
+  {
+   "id": "area",
+   "name": "Area of rectangles and triangles",
+   "assistments": "296"
+  }
+ ],
+ "items": [
+  {
+   "id": "integers-01",
+   "skill": "integers",
+   "kind": "number",
+   "prompt": "Work out -7 + 4",
+   "answer": "-3"
+  },
+  {
+   "id": "integers-02",
+   "skill": "integers",
+   "kind": "number",
+   "prompt": "Work out 5 + (-9)",
+   "answer": "-4"
+  },
+  {
+   "id": "integers-03",
+   "skill": "integers",
+   "kind": "number",
+   "prompt": "Work out -3 + (-8)",
+   "answer": "-11"
+  },
+  {
+   "id": "integers-04",
+   "skill": "integers",
+   "kind": "number",
+   "prompt": "Work out 6 - 11",
+   "answer": "-5"
+  },
+  {
+   "id": "integers-05",
+   "skill": "integers",
+   "kind": "number",
+   "prompt": "Work out -4 - 6",
+   "answer": "-10"
+  },
+  {
+   "id": "integers-06",
+   "skill": "integers",
+   "kind": "number",
+   "prompt": "Work out -12 - (-5)",
+   "answer": "-7"
+  },
+  {
+   "id": "integers-07",
+   "skill": "integers",
+   "kind": "number",
+   "prompt": "Work out 15 + (-20)",
+   "answer": "-5"
+  },
+  {
+   "id": "integers-08",
+   "skill": "integers",
+   "kind": "number",
+   "prompt": "Work out -9 - (-9)",
+   "answer": "0"
+  },
+  {
+   "id": "integers-09",
+   "skill": "integers",
+   "kind": "number",
+   "prompt": "The temperature at night was -3 degrees. By noon it rose by 11 degrees. What was the temperature at noon?",
+   "answer": "8"
+  },
+  {
+   "id": "integers-10",
+   "skill": "integers",
+   "kind": "number",
+   "prompt": "Ama had GHS 20. She spent GHS 26 and borrowed the rest. What is her balance in cedis? (Use a negative number for a debt.)",
+   "answer": "-6"
+  },
+  {
+   "id": "fractions-01",
+   "skill": "fractions",
+   "kind": "fraction",
+   "prompt": "Work out 1/2 + 1/3. Give a fraction.",
+   "answer": "5/6"
+  },
+  {
+   "id": "fractions-02",
+   "skill": "fractions",
+   "kind": "fraction",
+   "prompt": "Work out 3/4 + 1/8. Give a fraction.",
+   "answer": "7/8"
+  },
+  {
+   "id": "fractions-03",
+   "skill": "fractions",
+   "kind": "fraction",
+   "prompt": "Work out 5/6 - 1/3. Give a fraction.",
+   "answer": "1/2"
+  },
+  {
+   "id": "fractions-04",
+   "skill": "fractions",
+   "kind": "fraction",
+   "prompt": "Work out 2/5 + 3/10. Give a fraction.",
+   "answer": "7/10"
+  },
+  {
+   "id": "fractions-05",
+   "skill": "fractions",
+   "kind": "fraction",
+   "prompt": "Work out 7/8 - 1/4. Give a fraction.",
+   "answer": "5/8"
+  },
+  {
+   "id": "fractions-06",
+   "skill": "fractions",
+   "kind": "fraction",
+   "prompt": "Work out 1/3 + 1/4. Give a fraction.",
+   "answer": "7/12"
+  },
+  {
+   "id": "fractions-07",
+   "skill": "fractions",
+   "kind": "fraction",
+   "prompt": "Work out 9/10 - 2/5. Give a fraction.",
+   "answer": "1/2"
+  },
+  {
+   "id": "fractions-08",
+   "skill": "fractions",
+   "kind": "fraction",
+   "prompt": "Work out 1/6 + 2/3. Give a fraction.",
+   "answer": "5/6"
+  },
+  {
+   "id": "fractions-09",
+   "skill": "fractions",
+   "kind": "fraction",
+   "prompt": "Kofi ate 1/4 of a loaf and Esi ate 3/8 of it. What fraction of the loaf did they eat together?",
+   "answer": "5/8"
+  },
+  {
+   "id": "fractions-10",
+   "skill": "fractions",
+   "kind": "fraction",
+   "prompt": "A tank was 5/6 full. After watering the garden it was 1/2 full. What fraction of the tank was used?",
+   "answer": "1/3"
+  },
+  {
+   "id": "percent-01",
+   "skill": "percent",
+   "kind": "number",
+   "prompt": "What is 10% of 250?",
+   "answer": "25"
+  },
+  {
+   "id": "percent-02",
+   "skill": "percent",
+   "kind": "number",
+   "prompt": "What is 25% of 80?",
+   "answer": "20"
+  },
+  {
+   "id": "percent-03",
+   "skill": "percent",
+   "kind": "number",
+   "prompt": "What is 50% of 46?",
+   "answer": "23"
+  },
+  {
+   "id": "percent-04",
+   "skill": "percent",
+   "kind": "number",
+   "prompt": "What is 5% of 300?",
+   "answer": "15"
+  },
+  {
+   "id": "percent-05",
+   "skill": "percent",
+   "kind": "number",
+   "prompt": "What is 20% of 45?",
+   "answer": "9"
+  },
+  {
+   "id": "percent-06",
+   "skill": "percent",
+   "kind": "number",
+   "prompt": "What is 75% of 120?",
+   "answer": "90"
+  },
+  {
+   "id": "percent-07",
+   "skill": "percent",
+   "kind": "number",
+   "prompt": "What is 15% of 200?",
+   "answer": "30"
+  },
+  {
+   "id": "percent-08",
+   "skill": "percent",
+   "kind": "number",
+   "prompt": "What is 40% of 35?",
+   "answer": "14"
+  },
+  {
+   "id": "percent-09",
+   "skill": "percent",
+   "kind": "number",
+   "prompt": "A school has 640 students and 25% of them walk to school. How many students walk?",
+   "answer": "160"
+  },
+  {
+   "id": "percent-10",
+   "skill": "percent",
+   "kind": "number",
+   "prompt": "A trader at Kejetia market gives a 10% discount on a GHS 150 dress. How many cedis is the discount?",
+   "answer": "15"
+  },
+  {
+   "id": "proportion-01",
+   "skill": "proportion",
+   "kind": "number",
+   "prompt": "2 pens cost GHS 5. At the same price, how many cedis do 8 pens cost?",
+   "answer": "20"
+  },
+  {
+   "id": "proportion-02",
+   "skill": "proportion",
+   "kind": "number",
+   "prompt": "3 exercise books cost GHS 12. How many cedis do 5 exercise books cost?",
+   "answer": "20"
+  },
+  {
+   "id": "proportion-03",
+   "skill": "proportion",
+   "kind": "number",
+   "prompt": "4 oranges cost GHS 6. At the same price, how many cedis do 10 oranges cost?",
+   "answer": "15"
+  },
+  {
+   "id": "proportion-04",
+   "skill": "proportion",
+   "kind": "number",
+   "prompt": "5 m of cloth costs GHS 40. How many cedis do 3 m of the same cloth cost?",
+   "answer": "24"
+  },
+  {
+   "id": "proportion-05",
+   "skill": "proportion",
+   "kind": "number",
+   "prompt": "A drink is mixed 1 cup of concentrate to 4 cups of water. How many cups of water go with 3 cups of concentrate?",
+   "answer": "12"
+  },
+  {
+   "id": "proportion-06",
+   "skill": "proportion",
+   "kind": "number",
+   "prompt": "On a map, 1 cm stands for 5 km. Two towns are 7 cm apart on the map. How many km apart are they?",
+   "answer": "35"
+  },
+  {
+   "id": "proportion-07",
+   "skill": "proportion",
+   "kind": "number",
+   "prompt": "Share GHS 60 between Yaw and Abena in the ratio 2 : 3. How many cedis does Abena get?",
+   "answer": "36"
+  },
+  {
+   "id": "proportion-08",
+   "skill": "proportion",
+   "kind": "number",
+   "prompt": "A recipe uses 3 cups of rice for 4 people. How many cups are needed for 12 people?",
+   "answer": "9"
+  },
+  {
+   "id": "proportion-09",
+   "skill": "proportion",
+   "kind": "number",
+   "prompt": "A trotro travels 45 km in 1 hour. At the same speed, how many km does it travel in 3 hours?",
+   "answer": "135"
+  },
+  {
+   "id": "proportion-10",
+   "skill": "proportion",
+   "kind": "number",
+   "prompt": "The ratio of boys to girls in a class is 3 : 5. There are 15 boys. How many girls are there?",
+   "answer": "25"
+  },
+  {
+   "id": "equations-01",
+   "skill": "equations",
+   "kind": "number",
+   "prompt": "Solve for x: x + 7 = 12",
+   "answer": "5"
+  },
+  {
+   "id": "equations-02",
+   "skill": "equations",
+   "kind": "number",
+   "prompt": "Solve for x: 3x = 21",
+   "answer": "7"
+  },
+  {
+   "id": "equations-03",
+   "skill": "equations",
+   "kind": "number",
+   "prompt": "Solve for x: 2x + 5 = 17",
+   "answer": "6"
+  },
+  {
+   "id": "equations-04",
+   "skill": "equations",
+   "kind": "number",
+   "prompt": "Solve for x: 4x - 3 = 25",
+   "answer": "7"
+  },
+  {
+   "id": "equations-05",
+   "skill": "equations",
+   "kind": "number",
+   "prompt": "Solve for x: 5x + 10 = 0",
+   "answer": "-2"
+  },
+  {
+   "id": "equations-06",
+   "skill": "equations",
+   "kind": "number",
+   "prompt": "Solve for x: 6x + 1 = 37",
+   "answer": "6"
+  },
+  {
+   "id": "equations-07",
+   "skill": "equations",
+   "kind": "number",
+   "prompt": "Solve for x: 7x - 4 = 31",
+   "answer": "5"
+  },
+  {
+   "id": "equations-08",
+   "skill": "equations",
+   "kind": "number",
+   "prompt": "Solve for x: 2x - 9 = -1",
+   "answer": "4"
+  },
+  {
+   "id": "equations-09",
+   "skill": "equations",
+   "kind": "number",
+   "prompt": "Esi thinks of a number, multiplies it by 3 and adds 4. The result is 19. What is the number?",
+   "answer": "5"
+  },
+  {
+   "id": "equations-10",
+   "skill": "equations",
+   "kind": "number",
+   "prompt": "A taxi charges GHS 5 to start plus GHS 2 per km. A trip cost GHS 23. How many km was the trip?",
+   "answer": "9"
+  },
+  {
+   "id": "area-01",
+   "skill": "area",
+   "kind": "number",
+   "prompt": "A rectangle is 6 cm long and 4 cm wide. What is its area in square cm?",
+   "answer": "24"
+  },
+  {
+   "id": "area-02",
+   "skill": "area",
+   "kind": "number",
+   "prompt": "A rectangle is 12 cm long and 5 cm wide. What is its area in square cm?",
+   "answer": "60"
+  },
+  {
+   "id": "area-03",
+   "skill": "area",
+   "kind": "number",
+   "prompt": "A rectangle is 9 cm long and 9 cm wide. What is its area in square cm?",
+   "answer": "81"
+  },
+  {
+   "id": "area-04",
+   "skill": "area",
+   "kind": "number",
+   "prompt": "A rectangle is 15 cm long and 3 cm wide. What is its area in square cm?",
+   "answer": "45"
+  },
+  {
+   "id": "area-05",
+   "skill": "area",
+   "kind": "number",
+   "prompt": "A triangle has base 10 cm and height 6 cm. What is its area in square cm?",
+   "answer": "30"
+  },
+  {
+   "id": "area-06",
+   "skill": "area",
+   "kind": "number",
+   "prompt": "A triangle has base 8 cm and height 5 cm. What is its area in square cm?",
+   "answer": "20"
+  },
+  {
+   "id": "area-07",
+   "skill": "area",
+   "kind": "number",
+   "prompt": "A triangle has base 14 cm and height 3 cm. What is its area in square cm?",
+   "answer": "21"
+  },
+  {
+   "id": "area-08",
+   "skill": "area",
+   "kind": "number",
+   "prompt": "A triangle has base 7 cm and height 4 cm. What is its area in square cm?",
+   "answer": "14"
+  },
+  {
+   "id": "area-09",
+   "skill": "area",
+   "kind": "number",
+   "prompt": "A school farm is a rectangle 20 m by 15 m. What is its area in square metres?",
+   "answer": "300"
+  },
+  {
+   "id": "area-10",
+   "skill": "area",
+   "kind": "number",
+   "prompt": "A classroom floor is 8 m by 6 m. Tiles cover 2 square metres per box. How many boxes are needed?",
+   "answer": "24"
+  }
+ ]
+}
