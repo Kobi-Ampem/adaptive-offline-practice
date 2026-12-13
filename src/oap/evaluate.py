@@ -77,19 +77,13 @@ class SkillRate:
         return test["skill"].map(self.by_skill).fillna(self.rate).to_numpy()
 
 
-MODELS = {"global": GlobalRate, "skill": SkillRate}
-
-
-def register(name, factory):
-    MODELS[name] = factory
-
-
 def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", required=True)
     parser.add_argument("--version", choices=list(VERSIONS), default="clean")
     args = parser.parse_args(argv)
-    from . import models  # noqa: F401  (registers the knowledge tracing models)
+    # Imported here, not at the top: models.py imports this module for the baselines.
+    from .models import MODELS
 
     df = load(args.version)
     result = cross_validate(MODELS[args.model], df)
