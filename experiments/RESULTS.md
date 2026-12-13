@@ -48,3 +48,29 @@ single skill: plain duplicates, not multi-skill copies.
 Even a model with no memory of the student scores higher on the as-released version, because
 the copies are more often correct and the per-skill rates shift with them. Every later model is
 compared against the per-skill rate.
+
+## 2026-11-26: our BKT against pyBKT, fold 0 of the clean data
+
+- **Commands.** `experiments/check_pybkt.py [restarts]` and `experiments/check_pybkt_forward.py`.
+- **Environment.** pyBKT 1.4.3 fails on import with scikit-learn 1.9 and fits wrongly with
+  NumPy 2, so the check runs in a separate environment: scikit-learn 1.5.2, NumPy 1.26.4,
+  SciPy below 1.14 (see docs/LOG.md).
+
+| run | test AUC | fit and predict time |
+|---|---|---|
+| ours, guess and slip capped at 0.3 | 0.7217 | 89 s |
+| ours, uncapped | 0.7252 | |
+| pyBKT, 1 random start | 0.6890 | 276 s |
+| pyBKT, 5 random starts | 0.6900 | 1,403 s |
+| **our forward pass with pyBKT's fitted parameters** | **0.7235** | |
+
+Fitted parameters, ours uncapped against pyBKT, on the 10 skills with most rows: equal to two
+decimals where both reach the same optimum (for example skill 311: 0.61, 0.03, 0.34, 0.22 in
+both; skill 279: 0.89, 0.06, 0.28, 0.13 in both). With our cap at 0.3, the skills whose
+unconstrained guess is above 0.3 differ, as expected.
+
+**Reading.** The fitting agrees. The AUC gap is in prediction: run through our forward
+pass, pyBKT's own parameters score 0.7235, while pyBKT's predictions on the same rows, in the
+same order, score 0.6890. More restarts do not close it. Why pyBKT's prediction step scores
+lower here is not established. Unconstrained, pyBKT left 56 parameters at 0 or 1 on 49 skills
+(22 guess, 21 learn, 7 prior, 6 slip), which is one reason to cap guess and slip.
