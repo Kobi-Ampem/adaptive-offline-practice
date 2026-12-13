@@ -116,7 +116,7 @@ class DKT:
                 loss.backward()
                 nn.utils.clip_grad_norm_(self.net.parameters(), 1.0)
                 opt.step()
-                total += float(loss) * int(M.sum())
+                total += float(loss.detach()) * int(M.sum())
             auc = roc_auc_score(y_val, np.concatenate(self._predict_seqs(val_seqs)))
             self.history.append({"epoch": epoch + 1, "train_loss": total / sum(len(w[1]) for w in windows),
                                  "val_auc": float(auc)})
