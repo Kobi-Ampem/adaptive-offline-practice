@@ -74,3 +74,23 @@ pass, pyBKT's own parameters score 0.7235, while pyBKT's predictions on the same
 same order, score 0.6890. More restarts do not close it. Why pyBKT's prediction step scores
 lower here is not established. Unconstrained, pyBKT left 56 parameters at 0 or 1 on 49 skills
 (22 guess, 21 learn, 7 prior, 6 slip), which is one reason to cap guess and slip.
+
+## 2026-11-26: BKT guess and slip cap, swept
+
+- **Command.** `python experiments/sweeps.py bkt_caps clean` (five folds per cap, then one fit on
+  all students to inspect the parameters). Run before the log-space fix; clean-data results are
+  unchanged by it (fold 0 AUC 0.7217 both ways).
+
+| cap on guess and slip | AUC | RMSE | skills at the cap | guess above 0.5 | flipped (guess > 1 - slip) |
+|---|---|---|---|---|---|
+| 0.2 | 0.7145 (sd 0.0061) | 0.4417 | 115 of 149 | 0 | 0 |
+| 0.3 | 0.7196 (sd 0.0058) | 0.4387 | 83 of 149 | 0 | 0 |
+| 0.4 | 0.7215 (sd 0.0056) | 0.4383 | 33 of 149 | 0 | 0 |
+| 0.5 | 0.7216 (sd 0.0056) | 0.4383 | 16 of 149 | 0 | 0 |
+| none (0.999) | 0.7216 (sd 0.0058) | 0.4383 | 4 of 149 | 12 | 1 |
+
+**Choice: 0.4.** AUC stops improving at 0.4 (0.7215 against 0.7216 uncapped, well inside
+one standard deviation of the folds), and at 0.4 no skill has a guess above 0.5 or a flipped
+solution. Uncapped, 12 skills say an unlearned student guesses right more than half the time
+and one says unlearned students do better than learned ones: fine for prediction, meaningless
+as a mastery estimate, which is what the app shows. 0.3, the first value I used, costs 0.002 AUC.

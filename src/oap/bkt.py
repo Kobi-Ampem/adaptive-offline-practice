@@ -172,7 +172,7 @@ def sequences(df):
 class BKT:
     """One BKT per skill; a skill unseen in training uses the median of the fitted skills."""
 
-    def __init__(self, max_guess=0.3, max_slip=0.3):
+    def __init__(self, max_guess=0.4, max_slip=0.4):  # cap chosen by sweep, experiments/RESULTS.md
         self.max_guess, self.max_slip = max_guess, max_slip
 
     def fit(self, train):
