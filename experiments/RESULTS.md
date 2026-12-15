@@ -74,3 +74,62 @@ pass, pyBKT's own parameters score 0.7235, while pyBKT's predictions on the same
 same order, score 0.6890. More restarts do not close it. Why pyBKT's prediction step scores
 lower here is not established. Unconstrained, pyBKT left 56 parameters at 0 or 1 on 49 skills
 (22 guess, 21 learn, 7 prior, 6 slip), which is one reason to cap guess and slip.
+
+## 2026-11-26: BKT guess and slip cap, swept
+
+- **Command.** `python experiments/sweeps.py bkt_caps clean` (five folds per cap, then one fit on
+  all students to inspect the parameters). Run before the log-space fix; clean-data results are
+  unchanged by it (fold 0 AUC 0.7217 both ways).
+
+| cap on guess and slip | AUC | RMSE | skills at the cap | guess above 0.5 | flipped (guess > 1 - slip) |
+|---|---|---|---|---|---|
+| 0.2 | 0.7145 (sd 0.0061) | 0.4417 | 115 of 149 | 0 | 0 |
+| 0.3 | 0.7196 (sd 0.0058) | 0.4387 | 83 of 149 | 0 | 0 |
+| 0.4 | 0.7215 (sd 0.0056) | 0.4383 | 33 of 149 | 0 | 0 |
+| 0.5 | 0.7216 (sd 0.0056) | 0.4383 | 16 of 149 | 0 | 0 |
+| none (0.999) | 0.7216 (sd 0.0058) | 0.4383 | 4 of 149 | 12 | 1 |
+
+**Choice: 0.4.** AUC stops improving at 0.4 (0.7215 against 0.7216 uncapped, well inside
+one standard deviation of the folds), and at 0.4 no skill has a guess above 0.5 or a flipped
+solution. Uncapped, 12 skills say an unlearned student guesses right more than half the time
+and one says unlearned students do better than learned ones: fine for prediction, meaningless
+as a mastery estimate, which is what the app shows. 0.3, the first value I used, costs 0.002 AUC.
+
+## 2026-11-26: the app's starting parameters, and the mastery threshold
+
+- **Command.** `python -m oap.priors --cap 0.4 --threshold 0.95`, then
+  `python experiments/sweep_mastery.py`.
+- **Starting parameters** (BKT on every student in the clean data, cap 0.4), each from the
+  ASSISTments skill matched to the app skill:
+
+| app skill | ASSISTments skill | responses | prior | learn | guess | slip |
+|---|---|---|---|---|---|---|
+| integers | 277 Addition and Subtraction Integers | 12,741 | 0.704 | 0.009 | 0.367 | 0.199 |
+| fractions | 280 Addition and Subtraction Fractions | 11,334 | 0.756 | 0.087 | 0.113 | 0.195 |
+| percent | 70 Percent Of | 4,263 | 0.645 | 0.247 | 0.023 | 0.244 |
+| proportion | 79 Proportion | 8,068 | 0.535 | 0.036 | 0.400 | 0.148 |
+| equations | 311 Equation Solving Two or Fewer Steps | 24,253 | 0.617 | 0.028 | 0.348 | 0.228 |
+| area | 296 Area Rectangle | 495 | 0.906 | 0.393 | 0.399 | 0.100 |
+
+Area Rectangle has only 495 single-skill responses in the clean version: most of its rows were
+tagged together with another skill. Its parameters are the weakest here. The priors are high
+(0.54 to 0.91) because ASSISTments students practised topics already taught in class.
+
+- **Mastery threshold**, simulated: 5,000 students per skill drawn from these parameters, the
+  app's BKT declares mastery when P(learned) reaches the threshold, at most 30 answers.
+  False mastery: the simulated student had not learned the skill when it was declared.
+
+| threshold | false mastery, mean of skills | worst skill | answers to mastery, mean | declared within 30 answers, worst skill |
+|---|---|---|---|---|
+| 0.80 | 9.2% | 15.3% | 3.7 | 86.3% |
+| 0.85 | 7.6% | 12.8% | 4.0 | 82.5% |
+| 0.90 | 5.3% | 7.6% | 4.7 | 80.4% |
+| **0.95** | **3.3%** | **4.0%** | **5.5** | 77.0% |
+| 0.98 | 1.2% | 1.7% | 7.0 | 76.0% |
+
+**Choice: 0.95.** Every skill stays at or under 4% false mastery for under six answers on
+average; 0.98 needs 1.4 more answers per skill to remove most of the rest. About one simulated
+student in five is never declared within 30 answers: with learn rates as low as 0.009
+(integers), a student who has not learned the skill is unlikely to learn it from practice
+alone. That is the case the teacher view is for. With area's prior of 0.91, one right answer is
+enough to declare it; a reason to refit on the app's own data as soon as there is some.
