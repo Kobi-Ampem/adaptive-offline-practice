@@ -1,0 +1,51 @@
+{
+ "threshold": 0.95,
+ "cap": 0.4,
+ "source": "BKT fitted on the clean ASSISTments 2009 skill-builder data (oap.priors)",
+ "assistments_rows": {
+  "integers": 12741,
+  "fractions": 11334,
+  "percent": 4263,
+  "proportion": 8068,
+  "equations": 24253,
+  "area": 495
+ },
+ "params": {
+  "integers": {
+   "prior": 0.704497,
+   "learn": 0.00918,
+   "guess": 0.367449,
+   "slip": 0.198944
+  },
+  "fractions": {
+   "prior": 0.755922,
+   "learn": 0.086643,
+   "guess": 0.113067,
+   "slip": 0.194949
+  },
+  "percent": {
+   "prior": 0.644975,
+   "learn": 0.246795,
+   "guess": 0.02326,
+   "slip": 0.24365
+  },
+  "proportion": {
+   "prior": 0.535216,
+   "learn": 0.035597,
+   "guess": 0.4,
+   "slip": 0.148478
+  },
+  "equations": {
+   "prior": 0.61735,
+   "learn": 0.028,
+   "guess": 0.347523,
+   "slip": 0.227737
+  },
+  "area": {
+   "prior": 0.905953,
+   "learn": 0.392887,
+   "guess": 0.398589,
+   "slip": 0.100361
+  }
+ }
+}
