@@ -1,0 +1,11 @@
+{
+  "name": "Adaptive Practice",
+  "short_name": "Practice",
+  "description": "Maths practice that adapts to each student and works without internet.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f8f4",
+  "theme_color": "#1f6f4a",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
