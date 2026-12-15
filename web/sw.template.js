@@ -20,9 +20,12 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   // Only this app's own files; answers posted to the sync server always go to the network.
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
+  // ignoreVary: servers may answer with "Vary: Origin", and a module script is requested with
+  // an Origin header that the precache request did not have, so a strict match finds nothing
+  // and the app fails to start offline (docs/LOG.md, 26 Nov).
   if (req.mode === "navigate") {
-    event.respondWith(caches.match("./index.html").then((hit) => hit || fetch(req)));
+    event.respondWith(caches.match("./index.html", { ignoreVary: true }).then((hit) => hit || fetch(req)));
     return;
   }
-  event.respondWith(caches.match(req).then((hit) => hit || fetch(req)));
+  event.respondWith(caches.match(req, { ignoreVary: true }).then((hit) => hit || fetch(req)));
 });
