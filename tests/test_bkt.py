@@ -60,3 +60,22 @@ def test_bkt_model_uses_only_earlier_answers(toy_df):
     flipped.loc[last, "correct"] = 1 - flipped.loc[last, "correct"]
     # Changing each student's last answer must not change any prediction.
     assert np.allclose(model.predict(flipped), a)
+
+
+def test_chunked_em_equals_one_chunk():
+    seqs = simulate(Params(0.35, 0.12, 0.2, 0.1), 400, 9, seed=4)
+    seqs += simulate(Params(0.35, 0.12, 0.2, 0.1), 50, 40, seed=5)  # mixed lengths
+    one, ll1 = fit_skill(seqs, cells=10**9)
+    many, ll2 = fit_skill(seqs, cells=500)
+    assert many.as_array() == pytest.approx(one.as_array(), abs=1e-9)
+    assert ll2 == pytest.approx(ll1)
+
+
+def test_long_runs_do_not_overflow():
+    # The shape that broke EM on the as-released data (skill 279, a student with 3,585
+    # attempts): 1,000 right answers make "learned" near certain, then 700 wrong ones favour
+    # "unlearned" 8 to 1 each, about 10^630 in all, past the largest float (about 10^308).
+    seq = np.array([1] * 1000 + [0] * 700)
+    with np.errstate(over="raise", invalid="raise", divide="raise", under="ignore"):
+        p, ll = fit_skill([seq])
+    assert np.isfinite(p.as_array()).all() and np.isfinite(ll)

@@ -65,52 +65,94 @@ def _pad(seqs):
     return obs, mask
 
 
-def fit_skill(seqs, init: Params = Params(), max_guess=0.3, max_slip=0.3, iters=100, tol=1e-6):
+def _chunks(seqs, cells):
+    """Sequences sorted by length, in groups whose padded size stays under `cells`, so memory
+    is bounded by the chunk, not by the longest sequence times the number of students."""
+    order = sorted(seqs, key=len)
+    chunk = []
+    for s in order:
+        if chunk and (len(chunk) + 1) * len(s) > cells:
+            yield _pad(chunk)
+            chunk = []
+        chunk.append(s)
+    if chunk:
+        yield _pad(chunk)
+
+
+def _estep(obs, mask, L0, tr, g, s):
+    """Expected counts for one chunk of padded sequences, and its log likelihood.
+
+    Computed in log space. On a student with thousands of attempts the model can make both
+    states nearly impossible at once (a high learn rate rules out "unlearned"; long runs of
+    wrong answers rule out "learned"), and in plain probabilities both then underflow to 0
+    and give 0 / 0 (docs/LOG.md, 26 Nov).
+    """
+    n, T = obs.shape
+    with np.errstate(divide="ignore"):  # log(0) = -inf is the right value for "impossible"
+        le0 = np.where(obs == 1, np.log(g), np.log(1 - g))
+        le1 = np.where(obs == 1, np.log(1 - s), np.log(s))
+        stay, move = np.log(1 - tr), np.log(tr)
+    le0[~mask] = 0.0  # padding observes nothing
+    le1[~mask] = 0.0
+
+    # Forward: la[:, t] = log P(state at t, answers up to t), normalised per step.
+    la = np.empty((n, T, 2))
+    c = np.empty((n, T))  # log P(answer t | earlier answers)
+    a0, a1 = np.log(1 - L0) + le0[:, 0], np.log(L0) + le1[:, 0]
+    for t in range(T):
+        if t:
+            p0, p1 = la[:, t - 1, 0], la[:, t - 1, 1]
+            a0 = p0 + stay + le0[:, t]
+            a1 = np.logaddexp(p0 + move, p1) + le1[:, t]
+        c[:, t] = np.logaddexp(a0, a1)
+        la[:, t, 0], la[:, t, 1] = a0 - c[:, t], a1 - c[:, t]
+    ll = float(c[mask].sum())
+
+    # Backward: lb[:, t] = log P(later answers | state at t), up to a per-step constant.
+    lb = np.zeros((n, T, 2))
+    for t in range(T - 2, -1, -1):
+        n0, n1 = le0[:, t + 1] + lb[:, t + 1, 0], le1[:, t + 1] + lb[:, t + 1, 1]
+        b0 = np.logaddexp(stay + n0, move + n1)
+        b1 = n1
+        z = np.logaddexp(b0, b1)
+        real = mask[:, t + 1]
+        lb[:, t, 0] = np.where(real, b0 - z, 0.0)
+        lb[:, t, 1] = np.where(real, b1 - z, 0.0)
+
+    lg = la + lb
+    gamma = np.exp(lg - np.logaddexp(lg[..., 0], lg[..., 1])[..., None])
+    # Pairs (t, t + 1) of real steps: P(unlearned at t, learned at t + 1).
+    both = mask[:, 1:]
+    w0 = le0[:, 1:] + lb[:, 1:, 0]
+    w1 = le1[:, 1:] + lb[:, 1:, 1]
+    x00 = la[:, :-1, 0] + stay + w0
+    x01 = la[:, :-1, 0] + move + w1
+    x11 = la[:, :-1, 1] + w1
+    xi01 = np.exp(x01 - np.logaddexp(np.logaddexp(x00, x01), x11))
+    o = obs[mask]
+    g0, g1 = gamma[..., 0][mask], gamma[..., 1][mask]
+    return ll, np.array([gamma[:, 0, 1].sum(), n, xi01[both].sum(), gamma[:, :-1, 0][both].sum(),
+                         (g0 * o).sum(), g0.sum(), (g1 * (1 - o)).sum(), g1.sum()])
+
+
+def fit_skill(seqs, init: Params = Params(), max_guess=0.3, max_slip=0.3, iters=100, tol=1e-6,
+              cells=200_000):
     """EM on one skill. seqs: list of 0/1 answer sequences, one per student.
     Returns (Params, log likelihood)."""
-    obs, mask = _pad(seqs)
-    n, T = obs.shape
+    chunks = list(_chunks(seqs, cells))
     L0, tr, g, s = init.as_array()
     last_ll = -np.inf
     for _ in range(iters):
-        # Emission probabilities, shape (n, T, 2): P(obs | unlearned), P(obs | learned).
-        e = np.empty((n, T, 2))
-        e[..., 0] = np.where(obs == 1, g, 1 - g)
-        e[..., 1] = np.where(obs == 1, 1 - s, s)
-        e[~mask] = 1.0  # padding observes nothing
-        A = np.array([[1 - tr, tr], [0.0, 1.0]])
-
-        # Forward pass, scaled at each step so the numbers never underflow.
-        alpha = np.empty((n, T, 2))
-        scale = np.empty((n, T))
-        a = np.stack([1 - L0 * np.ones(n), L0 * np.ones(n)], axis=1) * e[:, 0]
-        scale[:, 0] = a.sum(1)
-        alpha[:, 0] = a / scale[:, 0:1]
-        for t in range(1, T):
-            a = (alpha[:, t - 1] @ A) * e[:, t]
-            scale[:, t] = a.sum(1)
-            alpha[:, t] = a / scale[:, t:t + 1]
-        ll = float(np.log(scale[mask]).sum())
-
-        # Backward pass with the same scales.
-        beta = np.ones((n, T, 2))
-        for t in range(T - 2, -1, -1):
-            b = (e[:, t + 1] * beta[:, t + 1]) @ A.T / scale[:, t + 1:t + 2]
-            beta[:, t] = np.where(mask[:, t + 1:t + 2], b, 1.0)
-
-        gamma = alpha * beta
-        gamma /= gamma.sum(2, keepdims=True)
-        # Expected unlearned -> learned transitions between t and t + 1 (both real steps).
-        both = mask[:, 1:]
-        xi01 = alpha[:, :-1, 0] * tr * e[:, 1:, 1] * beta[:, 1:, 1] / scale[:, 1:]
-        from0 = gamma[:, :-1, 0]
-
-        L0 = gamma[:, 0, 1].mean()
-        tr = xi01[both].sum() / max(from0[both].sum(), 1e-12)
-        g0, g1 = gamma[..., 0][mask], gamma[..., 1][mask]
-        o = obs[mask]
-        g = (g0 * o).sum() / max(g0.sum(), 1e-12)
-        s = (g1 * (1 - o)).sum() / max(g1.sum(), 1e-12)
+        ll, stats = 0.0, np.zeros(8)
+        for obs, mask in chunks:
+            c_ll, c_stats = _estep(obs, mask, L0, tr, g, s)
+            ll += c_ll
+            stats += c_stats
+        first_learned, n, to_learned, from_unlearned, right0, all0, wrong1, all1 = stats
+        L0 = first_learned / n
+        tr = to_learned / max(from_unlearned, 1e-12)
+        g = right0 / max(all0, 1e-12)
+        s = wrong1 / max(all1, 1e-12)
         L0, tr = np.clip(L0, 1e-4, 1 - 1e-4), np.clip(tr, 1e-4, 1 - 1e-4)
         g, s = np.clip(g, 1e-4, max_guess), np.clip(s, 1e-4, max_slip)
         if ll - last_ll < tol:
@@ -128,7 +170,7 @@ def sequences(df):
 
 
 class BKT:
-    """One BKT per skill; a skill unseen in training uses parameters fitted on all skills pooled."""
+    """One BKT per skill; a skill unseen in training uses the median of the fitted skills."""
 
     def __init__(self, max_guess=0.3, max_slip=0.3):
         self.max_guess, self.max_slip = max_guess, max_slip
@@ -137,8 +179,9 @@ class BKT:
         seqs = sequences(train)
         self.params = {k: fit_skill(v, max_guess=self.max_guess, max_slip=self.max_slip)[0]
                        for k, v in seqs.items()}
-        pooled = [s for v in seqs.values() for s in v]
-        self.default = fit_skill(pooled, max_guess=self.max_guess, max_slip=self.max_slip)[0]
+        # For a skill never seen in training: the median of every fitted skill. (One EM over
+        # all skills pooled needed 5 GB on the as-released data; docs/LOG.md, 26 Nov.)
+        self.default = Params(*np.median([p.as_array() for p in self.params.values()], axis=0))
         return self
 
     def predict(self, test):
