@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#1f6f4a" />
+    <meta name="description" content="Maths practice that adapts to each student and works without internet." />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <title>Adaptive Practice</title>
+  </head>
+  <body>
+    <header>
+      <h1>Adaptive Practice</h1>
+      <span id="net" class="pill" aria-live="polite"></span>
+    </header>
+    <main>
+      <section id="join" hidden>
+        <h2>Who is practising?</h2>
+        <form id="join-form">
+          <label>Your name <input id="name" required maxlength="40" autocomplete="off" /></label>
+          <label>Class code <input id="class" required maxlength="20" autocomplete="off" placeholder="for example JHS2A" /></label>
+          <button type="submit">Start</button>
+        </form>
+      </section>
+      <section id="practice" hidden>
+        <p id="skill-name" class="muted"></p>
+        <form id="answer-form">
+          <p id="prompt"></p>
+          <label class="sr" for="answer">Your answer</label>
+          <input id="answer" inputmode="text" autocomplete="off" required />
+          <button type="submit" id="check">Check</button>
+        </form>
+        <p id="feedback" aria-live="polite"></p>
+        <button id="next" hidden>Next question</button>
+        <p id="done" hidden>You have mastered every skill here. Well done!</p>
+      </section>
+      <section id="skills">
+        <h2>Your skills</h2>
+        <ul id="bars"></ul>
+      </section>
+      <footer>
+        <p id="sync" class="muted" aria-live="polite"></p>
+        <p class="muted">Your answers are saved on this device and sent to your teacher when there is internet.</p>
+      </footer>
+    </main>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
