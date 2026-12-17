@@ -133,3 +133,83 @@ student in five is never declared within 30 answers: with learn rates as low as 
 (integers), a student who has not learned the skill is unlikely to learn it from practice
 alone. That is the case the teacher view is for. With area's prior of 0.91, one right answer is
 enough to declare it; a reason to refit on the app's own data as soon as there is some.
+
+## 2026-11-26: BKT and PFA on both versions
+
+- **Commands.** `python -m oap.evaluate --model <bkt|pfa> --version <clean|as_released>`, each
+  under a 2.5 GB memory limit (`systemd-run --user --scope -p MemoryMax=2500M`).
+- **Settings.** BKT: EM per skill, guess and slip capped at 0.4 (swept above), median
+  parameters for a skill unseen in training. PFA: log(1 + count) features, C = 1.
+
+PFA sweep on validation students (20% of fold 0's training students, never a test fold):
+
+| counts | C = 0.01 | C = 0.1 | C = 1 | C = 10 |
+|---|---|---|---|---|
+| log(1 + n) | 0.7183 | 0.7224 | **0.7237** | 0.7239 |
+| raw n | 0.7056 | 0.7073 | 0.7074 | 0.7073 |
+
+Log counts are worth 0.016 AUC; C between 1 and 10 changes the fourth decimal, so the
+default C = 1 is kept.
+
+| model | clean AUC | clean RMSE | as released AUC | as released RMSE | peak memory | time (5 folds) |
+|---|---|---|---|---|---|---|
+| per-skill rate | 0.6289 | 0.4623 | 0.6435 | 0.4493 | | |
+| BKT | **0.7215** (sd 0.0056) | 0.4383 | 0.7647 (sd 0.0206) | 0.4120 | 388 MB | 64 s, 92 s |
+| PFA | **0.7212** (sd 0.0049) | 0.4385 | 0.7748 (sd 0.0150) | 0.4101 | 388 MB | 9 s, 10 s |
+
+**Reading.** On the clean data BKT and PFA are level (0.7215 against 0.7212, well inside one
+fold standard deviation). On the as-released data both look better, by 0.043 (BKT) and 0.054
+(PFA) AUC, and their spread across folds triples. That gain comes from duplicates, not from
+learning: a multi-skill answer appears once per skill, and the second copy is predicted from a
+history that already contains the first. PFA gains most because it credits every skill of a
+response and so sees the copies in its counts. The log-space BKT fix made BKT about seven times
+faster (64 s against about 7 minutes before) because chunks sorted by length pad far less.
+
+## 2026-11-26: DKT hidden size, swept
+
+- **Command.** `python experiments/sweeps.py dkt clean`: hidden sizes 50, 100 and 200, up to 15
+  epochs, Adam 1e-3, batch 64, windows of 200 answers, embedding 64, dropout 0.2. Inside each fit
+  10% of the training students are held out to pick the best epoch; the AUC below is on a
+  separate 20% of fold 0's training students. Whole sweep: 157 s, peak memory 704 MB.
+
+| hidden | best epoch (of 15) | validation AUC | RMSE |
+|---|---|---|---|
+| 50 | 13 | 0.7522 | 0.4317 |
+| **100** | 15 | **0.7558** | 0.4301 |
+| 200 | 9 | 0.7547 | 0.4299 |
+
+Epoch-choice AUC by epoch: hidden 100 levels off at about 0.765 from epoch 8 (0.7647, 0.7654,
+0.7653, 0.7655, 0.7658, ...); hidden 200 peaks at epoch 9 (0.7680) and then falls as it
+overfits. **Choice: hidden 100, up to 20 epochs**, keeping the epoch with the best held-out AUC.
+For comparison, PFA reached 0.7237 on the same validation students.
+
+## 2026-11-26: DKT on both versions, and where the as-released gain comes from
+
+- **Command.** `python -m oap.evaluate --model dkt --version <clean|as_released>` (hidden 100,
+  up to 20 epochs, best epoch on held-out training students), then `python experiments/copies.py`.
+
+| model | clean AUC | as released AUC | gain from duplicates |
+|---|---|---|---|
+| per-skill rate | 0.6289 | 0.6435 | +0.015 |
+| BKT | 0.7215 (sd 0.0056) | 0.7647 (sd 0.0206) | +0.043 |
+| PFA | 0.7212 (sd 0.0049) | 0.7748 (sd 0.0150) | +0.054 |
+| **DKT** | **0.7565** (sd 0.0047) | **0.8954** (sd 0.0210) | **+0.139** |
+
+DKT RMSE: 0.4258 clean, 0.3393 as released. Time: 334 s and 384 s for five folds; peak memory
+630 MB and 1.08 GB.
+
+**On the clean data DKT is genuinely better**: 0.7565 against 0.7215 for BKT, and ahead on every
+fold (by 0.037, 0.033, 0.030, 0.036 and 0.039). **On the as-released data it looks far better
+than it is.** Fold 0 of the as-released data, test rows split into the first row of each
+response and its later copies (the same answer repeated under another skill; 35% of test rows):
+
+| model | all rows | first rows | copies |
+|---|---|---|---|
+| BKT | 0.7448 | 0.7063 | 0.8106 |
+| PFA | 0.7704 | 0.7167 | 0.8552 |
+| DKT | 0.8910 | 0.7557 | **0.9998** |
+
+DKT predicts the copies almost perfectly: its input at each step is the previous row's skill
+and answer, and the copy follows directly after its original. On first rows it scores 0.7557,
+the same as on the clean data. The whole as-released gain is copies. This is the effect Xiong et
+al. (EDM 2016) pointed to when they re-examined the first DKT results on this dataset.

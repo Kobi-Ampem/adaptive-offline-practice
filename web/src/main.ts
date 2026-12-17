@@ -13,6 +13,7 @@ const PRIORS = priorsData.params as Record<string, Params>;
 const THRESHOLD: number = priorsData.threshold;
 // Where answers go. Empty: answers stay on the device (the public demo has no server).
 const SYNC_URL: string = import.meta.env.VITE_SYNC_URL ?? "";
+const RETRY_MS = 10_000;
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -120,6 +121,9 @@ async function main() {
   });
   $("next").addEventListener("click", showItem);
   window.addEventListener("online", () => void sync());
+  // The "online" event can fire before the connection really works, and one failed attempt
+  // would otherwise leave answers waiting until the next answer (docs/LOG.md, 26 Nov).
+  if (SYNC_URL) setInterval(() => void sync(), RETRY_MS);
   window.addEventListener("offline", () => void showSync());
 
   showBars();

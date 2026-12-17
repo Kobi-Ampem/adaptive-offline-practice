@@ -42,3 +42,29 @@ Every real bug and failed idea, as it happened: symptom, root cause, fix, lesson
   0.7217 before and after).
 - **Lesson.** A regression test has to fail on the old code first, or it proves nothing.
   And a memory limit is a design input: check peak memory before a long run, not after.
+
+## 26 Nov 2026: offline, the app showed its page but never started
+
+- **Symptom.** First run of the offline browser test: with the network off, the reloaded page
+  showed its HTML but nothing worked; the browser reported `net::ERR_FAILED` for the app's
+  JavaScript and CSS files, although the service worker had cached them.
+- **Root cause.** The preview server answers with `Vary: Origin`. The precache stored those
+  files from requests without an Origin header; a module script is requested with one. A
+  strict cache match therefore found nothing, fell through to the network, and failed.
+- **Fix.** Cache lookups use `ignoreVary: true`; every file is a fixed build output, so the
+  Vary header carries no information here.
+- **Lesson.** "It is in the cache" and "the cache will return it" are different claims. Only a
+  real browser with the network really off showed the difference.
+
+## 26 Nov 2026: answers could wait for sync after the network came back
+
+- **Symptom.** Running the offline browser test 10 times, at least one run left "6 answers
+  waiting to be sent" for 15 seconds after the network returned. (The same 10 runs also
+  failed for a test reason: every run used one student name on one server database, so counts
+  added up across runs; each run now uses its own name.)
+- **Root cause.** The app synced only on the browser's "online" event and after each answer.
+  If that one attempt failed, nothing tried again until the student answered another item.
+  Why the attempt right after "online" sometimes fails is not established.
+- **Fix.** While a sync server is configured, the app also tries every 10 seconds; a try with
+  nothing waiting sends no request. 10 of 10 repeated runs then passed.
+- **Lesson.** Run a timing-sensitive test many times before believing one pass.
