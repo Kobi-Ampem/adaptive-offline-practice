@@ -182,3 +182,34 @@ Epoch-choice AUC by epoch: hidden 100 levels off at about 0.765 from epoch 8 (0.
 0.7653, 0.7655, 0.7658, ...); hidden 200 peaks at epoch 9 (0.7680) and then falls as it
 overfits. **Choice: hidden 100, up to 20 epochs**, keeping the epoch with the best held-out AUC.
 For comparison, PFA reached 0.7237 on the same validation students.
+
+## 2026-11-26: DKT on both versions, and where the as-released gain comes from
+
+- **Command.** `python -m oap.evaluate --model dkt --version <clean|as_released>` (hidden 100,
+  up to 20 epochs, best epoch on held-out training students), then `python experiments/copies.py`.
+
+| model | clean AUC | as released AUC | gain from duplicates |
+|---|---|---|---|
+| per-skill rate | 0.6289 | 0.6435 | +0.015 |
+| BKT | 0.7215 (sd 0.0056) | 0.7647 (sd 0.0206) | +0.043 |
+| PFA | 0.7212 (sd 0.0049) | 0.7748 (sd 0.0150) | +0.054 |
+| **DKT** | **0.7565** (sd 0.0047) | **0.8954** (sd 0.0210) | **+0.139** |
+
+DKT RMSE: 0.4258 clean, 0.3393 as released. Time: 334 s and 384 s for five folds; peak memory
+630 MB and 1.08 GB.
+
+**On the clean data DKT is genuinely better**: 0.7565 against 0.7215 for BKT, and ahead on every
+fold (by 0.037, 0.033, 0.030, 0.036 and 0.039). **On the as-released data it looks far better
+than it is.** Fold 0 of the as-released data, test rows split into the first row of each
+response and its later copies (the same answer repeated under another skill; 35% of test rows):
+
+| model | all rows | first rows | copies |
+|---|---|---|---|
+| BKT | 0.7448 | 0.7063 | 0.8106 |
+| PFA | 0.7704 | 0.7167 | 0.8552 |
+| DKT | 0.8910 | 0.7557 | **0.9998** |
+
+DKT predicts the copies almost perfectly: its input at each step is the previous row's skill
+and answer, and the copy follows directly after its original. On first rows it scores 0.7557,
+the same as on the clean data. The whole as-released gain is copies. This is the effect Xiong et
+al. (EDM 2016) pointed to when they re-examined the first DKT results on this dataset.
