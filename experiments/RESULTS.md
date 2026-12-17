@@ -133,3 +133,34 @@ student in five is never declared within 30 answers: with learn rates as low as 
 (integers), a student who has not learned the skill is unlikely to learn it from practice
 alone. That is the case the teacher view is for. With area's prior of 0.91, one right answer is
 enough to declare it; a reason to refit on the app's own data as soon as there is some.
+
+## 2026-11-26: BKT and PFA on both versions
+
+- **Commands.** `python -m oap.evaluate --model <bkt|pfa> --version <clean|as_released>`, each
+  under a 2.5 GB memory limit (`systemd-run --user --scope -p MemoryMax=2500M`).
+- **Settings.** BKT: EM per skill, guess and slip capped at 0.4 (swept above), median
+  parameters for a skill unseen in training. PFA: log(1 + count) features, C = 1.
+
+PFA sweep on validation students (20% of fold 0's training students, never a test fold):
+
+| counts | C = 0.01 | C = 0.1 | C = 1 | C = 10 |
+|---|---|---|---|---|
+| log(1 + n) | 0.7183 | 0.7224 | **0.7237** | 0.7239 |
+| raw n | 0.7056 | 0.7073 | 0.7074 | 0.7073 |
+
+Log counts are worth 0.016 AUC; C between 1 and 10 changes the fourth decimal, so the
+default C = 1 is kept.
+
+| model | clean AUC | clean RMSE | as released AUC | as released RMSE | peak memory | time (5 folds) |
+|---|---|---|---|---|---|---|
+| per-skill rate | 0.6289 | 0.4623 | 0.6435 | 0.4493 | | |
+| BKT | **0.7215** (sd 0.0056) | 0.4383 | 0.7647 (sd 0.0206) | 0.4120 | 388 MB | 64 s, 92 s |
+| PFA | **0.7212** (sd 0.0049) | 0.4385 | 0.7748 (sd 0.0150) | 0.4101 | 388 MB | 9 s, 10 s |
+
+**Reading.** On the clean data BKT and PFA are level (0.7215 against 0.7212, well inside one
+fold standard deviation). On the as-released data both look better, by 0.043 (BKT) and 0.054
+(PFA) AUC, and their spread across folds triples. That gain comes from duplicates, not from
+learning: a multi-skill answer appears once per skill, and the second copy is predicted from a
+history that already contains the first. PFA gains most because it credits every skill of a
+response and so sees the copies in its counts. The log-space BKT fix made BKT about seven times
+faster (64 s against about 7 minutes before) because chunks sorted by length pad far less.
