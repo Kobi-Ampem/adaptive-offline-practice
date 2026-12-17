@@ -62,7 +62,7 @@ def _batch(items):
 
 
 class DKT:
-    def __init__(self, hidden=100, emb=64, epochs=20, batch=64, window=200, lr=1e-3,
+    def __init__(self, hidden=100, emb=64, epochs=20, batch=64, window=200, lr=1e-3,  # hidden: swept
                  val_frac=0.1, seed=0, threads=4):
         self.hidden, self.emb, self.epochs, self.batch = hidden, emb, epochs, batch
         self.window, self.lr, self.val_frac, self.seed, self.threads = window, lr, val_frac, seed, threads

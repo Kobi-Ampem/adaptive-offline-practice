@@ -164,3 +164,21 @@ learning: a multi-skill answer appears once per skill, and the second copy is pr
 history that already contains the first. PFA gains most because it credits every skill of a
 response and so sees the copies in its counts. The log-space BKT fix made BKT about seven times
 faster (64 s against about 7 minutes before) because chunks sorted by length pad far less.
+
+## 2026-11-26: DKT hidden size, swept
+
+- **Command.** `python experiments/sweeps.py dkt clean`: hidden sizes 50, 100 and 200, up to 15
+  epochs, Adam 1e-3, batch 64, windows of 200 answers, embedding 64, dropout 0.2. Inside each fit
+  10% of the training students are held out to pick the best epoch; the AUC below is on a
+  separate 20% of fold 0's training students. Whole sweep: 157 s, peak memory 704 MB.
+
+| hidden | best epoch (of 15) | validation AUC | RMSE |
+|---|---|---|---|
+| 50 | 13 | 0.7522 | 0.4317 |
+| **100** | 15 | **0.7558** | 0.4301 |
+| 200 | 9 | 0.7547 | 0.4299 |
+
+Epoch-choice AUC by epoch: hidden 100 levels off at about 0.765 from epoch 8 (0.7647, 0.7654,
+0.7653, 0.7655, 0.7658, ...); hidden 200 peaks at epoch 9 (0.7680) and then falls as it
+overfits. **Choice: hidden 100, up to 20 epochs**, keeping the epoch with the best held-out AUC.
+For comparison, PFA reached 0.7237 on the same validation students.
